@@ -28,7 +28,7 @@ export function Entry({
   book: Book;
   note: Note;
   open?: () => void;
-  update: (book: Book) => boolean;
+  update: (book: Book) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState<Note>();
   return (
@@ -98,9 +98,9 @@ export function Entry({
             <button
               disabled={!draft.reflection.trim()}
               className="primary"
-              onClick={() => {
+              onClick={async () => {
                 if (
-                  update({
+                  await update({
                     ...book,
                     notes: book.notes.map((item) =>
                       item.id === draft.id ? draft : item,
@@ -125,7 +125,7 @@ function Review({
   update,
 }: {
   book: Book;
-  update: (book: Book) => boolean;
+  update: (book: Book) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState<string>();
   const [error, setError] = useState("");
@@ -226,8 +226,10 @@ function Review({
             <button
               className="primary"
               disabled={pending}
-              onClick={() => {
-                if (update({ ...book, review: draft.trim(), sample: false }))
+              onClick={async () => {
+                if (
+                  await update({ ...book, review: draft.trim(), sample: false })
+                )
                   setDraft(undefined);
               }}
             >
@@ -250,7 +252,7 @@ export function Details({
   book: Book;
   back: () => void;
   reflect: () => void;
-  update: (book: Book) => boolean;
+  update: (book: Book) => Promise<boolean>;
   remove: () => void;
 }) {
   return (
@@ -283,18 +285,7 @@ export function Details({
               </select>
             </label>
             {book.status === "reading" && (
-              <label>
-                Progress <span className="float-right">{book.progress}%</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={book.progress}
-                  onChange={(e) =>
-                    update(withProgress(book, Number(e.target.value)))
-                  }
-                />
-              </label>
+              <ProgressSlider key={book.progress} book={book} update={update} />
             )}
             <button className="primary w-full mt-5" onClick={reflect}>
               <Mic />
@@ -320,5 +311,34 @@ export function Details({
         </div>
       </div>
     </main>
+  );
+}
+
+function ProgressSlider({
+  book,
+  update,
+}: {
+  book: Book;
+  update: (next: Book) => Promise<boolean>;
+}) {
+  const [progress, setProgress] = useState(book.progress);
+  async function commit(value: number) {
+    if (value !== book.progress && !(await update(withProgress(book, value))))
+      setProgress(book.progress);
+  }
+  return (
+    <label>
+      Progress <span className="float-right">{progress}%</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={progress}
+        onChange={(e) => setProgress(Number(e.target.value))}
+        onPointerUp={(e) => commit(Number(e.currentTarget.value))}
+        onKeyUp={(e) => commit(Number(e.currentTarget.value))}
+        onBlur={(e) => commit(Number(e.currentTarget.value))}
+      />
+    </label>
   );
 }

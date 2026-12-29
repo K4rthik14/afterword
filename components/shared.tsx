@@ -58,6 +58,7 @@ export function Progress({ book }: { book: Book }) {
     </span>
   );
 }
+export const Saving = createContext(false);
 export const StorageError = createContext("");
 export function Dialog({
   title,
@@ -69,6 +70,7 @@ export function Dialog({
   children: React.ReactNode;
 }) {
   const error = useContext(StorageError);
+  const saving = useContext(Saving);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = ref.current!;
@@ -81,16 +83,23 @@ export function Dialog({
       aria-labelledby="dialog-title"
       onCancel={(e) => {
         e.preventDefault();
-        close();
+        if (!saving) close();
       }}
     >
-      <div className="modal-heading">
-        <h2 id="dialog-title">{title}</h2>
-        <button className="icon" aria-label="Close" onClick={close}>
-          <X size={21} />
-        </button>
-      </div>
-      {children}
+      <fieldset disabled={saving} className="min-w-0">
+        <div className="modal-heading">
+          <h2 id="dialog-title">{title}</h2>
+          <button className="icon" aria-label="Close" onClick={close}>
+            <X size={21} />
+          </button>
+        </div>
+        {children}
+      </fieldset>
+      {saving && (
+        <p role="status" className="sticky bottom-0 bg-[var(--paper)] py-2">
+          Saving…
+        </p>
+      )}
       {error && (
         <p className="error sticky bottom-0" role="alert">
           {error}

@@ -138,3 +138,29 @@ test("Open Library search normalizes partial records", async () => {
     },
   ]);
 });
+
+test("deployment cannot fall back to anonymous AI when setup is missing", async () => {
+  const previous = process.env.VERCEL;
+  try {
+    process.env.VERCEL = "1";
+    for (const route of [reflect, speak, transcribe]) {
+      assert.equal((await route(post(input))).status, 503);
+    }
+  } finally {
+    if (previous === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = previous;
+  }
+});
+test("browser-only mode rejects non-loopback hosts and foreign origins", async () => {
+  for (const headers of [
+    { host: "afterword.example", origin: "https://afterword.example" },
+    { host: "localhost", origin: "https://other.example" },
+  ]) {
+    const req = new Request("http://localhost/api/reflect", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(input),
+    });
+    assert.equal((await reflect(req)).status, 403);
+  }
+});

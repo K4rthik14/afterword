@@ -1057,3 +1057,90 @@ summary {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+
+.account-page {
+  min-height: 100svh;
+  padding-block: clamp(24px, 5vh, 58px);
+  display: flex;
+  flex-direction: column;
+}
+.account-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 56% 1fr;
+  align-items: center;
+  gap: 7%;
+  padding: 60px 0 10vh;
+}
+.account-art h1 {
+  font-size: clamp(55px, 5.8vw, 88px);
+  letter-spacing: -0.05em;
+}
+.account-art em {
+  color: var(--wine);
+}
+.account-art img {
+  mix-blend-mode: multiply;
+  margin-top: 32px;
+}
+.account-form {
+  border-left: 1px solid var(--line);
+  padding: 35px 0 35px clamp(30px, 4vw, 75px);
+  overflow-wrap: anywhere;
+}
+.account-form h2 {
+  font-size: clamp(32px, 3vw, 42px);
+}
+.account-form .muted {
+  margin: 18px 0 28px;
+  line-height: 1.65;
+}
+.account-form input {
+  font-size: 16px !important;
+  min-height: 48px;
+}
+.account-form input[inputmode="numeric"] {
+  letter-spacing: 0.35em;
+  font-size: 21px !important;
+}
+.account-form .primary {
+  min-height: 49px;
+}
+.saving {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #faf7ef55;
+  display: grid;
+  place-items: center;
+  cursor: progress;
+}
+.saving span {
+  background: var(--paper);
+  color: var(--wine);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 16px;
+}
+@media (max-width: 780px) {
+  .account-layout {
+    display: block;
+    width: min(100%, 440px);
+    margin: auto;
+    padding: 28px 0;
+  }
+  .account-art h1 {
+    display: none;
+  }
+  .account-art img {
+    margin: 0 auto 24px;
+  }
+  .account-form {
+    padding: 23px 0;
+    border: none;
+    border-top: 1px solid var(--line);
+  }
+  .account-page .wordmark {
+    justify-content: center;
+  }
+}

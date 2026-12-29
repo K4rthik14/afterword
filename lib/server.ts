@@ -35,10 +35,13 @@ export async function handle(action: () => Promise<unknown>) {
 export async function body<T>(
   request: Request,
   schema: z.ZodType<T>,
+  maxBytes = 1000000,
 ): Promise<T> {
+  if (Number(request.headers.get("content-length")) > maxBytes)
+    throw new RequestError("The request is too large to save.", 413);
   const raw = await request.text();
-  if (raw.length > 100000)
-    throw new RequestError("Please shorten your input.", 413);
+  if (Buffer.byteLength(raw) > maxBytes)
+    throw new RequestError("The request is too large to save.", 413);
   const result = schema.safeParse(parse(raw));
   if (!result.success)
     throw new RequestError("Check your text and language and try again.");

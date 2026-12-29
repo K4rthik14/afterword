@@ -201,7 +201,7 @@ export function Reflection({
           </label>
           <small>
             Sarvam processes recordings and any text you ask it to organize.
-            Saved notes live in this browser.
+            Audio is discarded after transcription.
           </small>
           {pending && (
             <div className="flex items-center gap-2 mt-3" role="status">

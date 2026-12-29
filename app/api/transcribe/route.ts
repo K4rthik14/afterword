@@ -1,3 +1,4 @@
+import { authorize, chargeUsage } from "@/lib/access";
 import { z } from "zod";
 import { language } from "@/lib/journal";
 import { handle, RequestError, sarvam } from "@/lib/server";
@@ -9,6 +10,7 @@ const types: Record<string, string> = {
 };
 export async function POST(req: Request) {
   return handle(async () => {
+    const user = await authorize(req);
     const form = await req.formData().catch(() => null);
     const file = form?.get("file");
     const code = language.safeParse(form?.get("language")).data;
@@ -22,6 +24,7 @@ export async function POST(req: Request) {
     const type = file.type.split(";")[0];
     if (!Object.hasOwn(types, type))
       throw new RequestError("Unsupported audio format.");
+    if (user) await chargeUsage(user.id);
     const data = new FormData();
     data.set("file", file.slice(0, file.size, type), "clip." + types[type]);
     data.set("model", "saaras:v4");

@@ -65,7 +65,7 @@ const bookSchema = bookInfo.extend({
 });
 export type Book = z.infer<typeof bookSchema>;
 export const journalSchema = z.object({
-  name: z.string(),
+  name: z.string().trim().min(1).max(50),
   language,
   books: z.array(bookSchema),
 });

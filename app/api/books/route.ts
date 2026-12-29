@@ -1,3 +1,4 @@
+import { authorize } from "@/lib/access";
 import { z } from "zod";
 import { handle, RequestError } from "@/lib/server";
 import { bookInfo } from "@/lib/journal";
@@ -10,6 +11,7 @@ const result = z.object({
 });
 export async function GET(req: Request) {
   return handle(async () => {
+    await authorize(req);
     const q = new URL(req.url).searchParams.get("q")?.trim();
     if (!q || q.length > 160)
       throw new RequestError("Enter a title or author.");

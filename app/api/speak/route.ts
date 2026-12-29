@@ -1,8 +1,10 @@
+import { authorize, chargeUsage } from "@/lib/access";
 import { z } from "zod";
 import { languageCode } from "@/lib/journal";
 import { body, handle, sarvam } from "@/lib/server";
 export async function POST(req: Request) {
   return handle(async () => {
+    const user = await authorize(req);
     const input = await body(
       req,
       z.object({
@@ -10,6 +12,7 @@ export async function POST(req: Request) {
         language_code: languageCode,
       }),
     );
+    if (user) await chargeUsage(user.id);
     const result = z
       .object({ audios: z.array(z.string().base64().min(1)).min(1) })
       .parse(
